@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>周六市政厅活动报名系统</title>
+  <style>
+    :root {
+      --bg: #090807;
+      --panel: #15120d;
+      --panel-2: #1d1810;
+      --gold: #d8b15f;
+      --gold-2: #f1d58a;
+      --muted-gold: #927545;
+      --text: #f6edd8;
+      --muted: #b8aa8c;
+      --red: #a92828;
+      --red-bright: #d64040;
+      --line: rgba(216, 177, 95, 0.34);
+      --shadow: rgba(0, 0, 0, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 10%, rgba(216, 177, 95, 0.18), transparent 32%),
+        radial-gradient(circle at 80% 0%, rgba(120, 28, 28, 0.25), transparent 30%),
+        linear-gradient(145deg, #050505 0%, #11100e 46%, #090807 100%);
+      padding: 28px 14px 56px;
+    }
+
+    .page {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .file-mark {
+      border: 1px solid var(--line);
+      color: var(--gold-2);
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(20, 16, 10, 0.68);
+      white-space: nowrap;
+    }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(216, 177, 95, 0.13), transparent 38%),
+        linear-gradient(180deg, rgba(29, 24, 16, 0.96), rgba(13, 11, 8, 0.96));
+      box-shadow: 0 24px 70px var(--shadow);
+      padding: 34px;
+    }
+
+    header::before {
+      content: "内部文件";
+      position: absolute;
+      right: -30px;
+      top: 24px;
+      transform: rotate(28deg);
+      border: 2px solid rgba(216, 177, 95, 0.28);
+      color: rgba(216, 177, 95, 0.22);
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      padding: 12px 34px;
+      pointer-events: none;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #17120a;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold));
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1.08;
+      letter-spacing: 1px;
+    }
+
+    .intro {
+      margin: 18px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(21, 18, 13, 0.92);
+      box-shadow: 0 18px 50px var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--gold-2);
+      letter-spacing: 1px;
+    }
+
+    .serial {
+      color: var(--muted-gold);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    form {
+      padding: 22px;
+    }
+
+    .field {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold-2);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(216, 177, 95, 0.28);
+      border-radius: 12px;
+      background: #0d0b08;
+      color: var(--text);
+      padding: 13px 14px;
+      font: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(216, 177, 95, 0.12);
+      background: #100d09;
+    }
+
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .notice {
+      padding: 22px;
+    }
+
+    .notice-box {
+      border: 1px dashed rgba(216, 177, 95, 0.45);
+      border-radius: 14px;
+      padding: 18px;
+      background: rgba(216, 177, 95, 0.06);
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .notice-box strong {
+      color: var(--gold-2);
+    }
+
+    .stamp-small {
+      display: inline-block;
+      margin-top: 16px;
+      border: 2px solid rgba(169, 40, 40, 0.72);
+      color: #ffb9b9;
+      transform: rotate(-6deg);
+      padding: 8px 14px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      border-radius: 6px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 13px 17px;
+      font: inherit;
+      font-weight: 800;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      color: #17120a;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold));
+      box-shadow: 0 10px 24px rgba(216, 177, 95, 0.2);
+    }
+
+    .btn-danger {
+      color: #fff3e8;
+      background: linear-gradient(135deg, #8f2020, #c43737);
+      box-shadow: 0 10px 24px rgba(169, 40, 40, 0.22);
+    }
+
+    .btn-ghost {
+      color: var(--gold-2);
+      background: transparent;
+      border: 1px solid rgba(216, 177, 95, 0.42);
+    }
+
+    .result {
+      display: none;
+      margin-top: 22px;
+      border: 1px solid rgba(216, 177, 95, 0.5);
+      border-radius: 16px;
+      padding: 18px 20px;
+      background: rgba(216, 177, 95, 0.08);
+      color: var(--gold-2);
+      line-height: 1.7;
+    }
+
+    .result.show {
+      display: block;
+      animation: rise 0.28s ease both;
+    }
+
+    #viewPassBtn {
+      display: none;
+      margin-top: 14px;
+    }
+
+    #viewPassBtn.show {
+      display: inline-block;
+    }
+
+    .pass {
+      display: none;
+      position: relative;
+      margin-top: 24px;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      background:
+        linear-gradient(90deg, rgba(216, 177, 95, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(216, 177, 95, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, #17130d, #0b0907);
+      background-size: 28px 28px, 28px 28px, auto;
+      box-shadow: 0 22px 60px var(--shadow);
+      padding: 26px;
+      overflow: hidden;
+    }
+
+    .pass.show {
+      display: block;
+      animation: rise 0.35s ease both;
+    }
+
+    .pass::before {
+      content: "SATURDAY MUNICIPAL HALL";
+      position: absolute;
+      left: 26px;
+      bottom: 18px;
+      color: rgba(216, 177, 95, 0.12);
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      pointer-events: none;
+    }
+
+    .pass-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .pass h2 {
+      margin: 0;
+      color: var(--gold-2);
+      font-size: clamp(22px, 4vw, 34px);
+      letter-spacing: 2px;
+    }
+
+    .pass-code {
+      color: var(--gold-2);
+      text-align: right;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pass-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+      max-width: 760px;
+    }
+
+    .pass-item {
+      border-bottom: 1px solid rgba(216, 177, 95, 0.24);
+      padding: 9px 0;
+    }
+
+    .pass-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .pass-value {
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .pass-text {
+      margin: 20px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .stamp {
+      position: absolute;
+      right: 34px;
+      bottom: 38px;
+      width: 132px;
+      height: 132px;
+      border: 5px double rgba(196, 55, 55, 0.88);
+      border-radius: 50%;
+      color: #f06b6b;
+      display: grid;
+      place-items: center;
+      transform: rotate(-15deg);
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-align: center;
+      text-shadow: 0 0 14px rgba(196, 55, 55, 0.35);
+      background: rgba(80, 12, 12, 0.12);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted-gold);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fade 0.18s ease both;
+    }
+
+    .modal {
+      width: min(560px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #1a150e, #0d0b08);
+      box-shadow: 0 26px 90px rgba(0, 0, 0, 0.68);
+      padding: 24px;
+      animation: pop 0.22s ease both;
+    }
+
+    .modal h3 {
+      margin: 0 0 12px;
+      color: var(--gold-2);
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .word-count {
+      color: var(--gold-2);
+      margin: 10px 0 16px;
+      font-weight: 800;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 780px) {
+      body {
+        padding: 18px 10px 38px;
+      }
+
+      .top-bar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      header {
+        padding: 24px 18px;
+        border-radius: 14px;
+      }
+
+      header::before {
+        font-size: 28px;
+        right: -46px;
+        top: 20px;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .card-head,
+      form,
+      .notice,
+      .pass {
+        padding: 18px;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+      .pass-top {
+        flex-direction: column;
+      }
+
+      .pass-code {
+        text-align: left;
+      }
+
+      .pass-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stamp {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        margin: 24px 0 0 auto;
+        width: 112px;
+        height: 112px;
+        font-size: 20px;
+      }
+
+      .pass::before {
+        font-size: 20px;
+        left: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="top-bar">
+      <div>解释权归市政厅所有 · 本系统仅供本群周六整活使用</div>
+      <div class="file-mark">文件编号：SMT-SAT-2026</div>
+    </div>
+
+    <header>
+      <div class="tag">市政厅内部文件 · 周六特别活动</div>
+      <h1>周六市政厅活动报名系统</h1>
+      <p class="intro">
+        为进一步规范本群周六聚会行政流程，提升成员参与意识，经临时会议研究决定，现开放本次活动报名通道。请各位成员如实填写，不得瞒报、漏报、谎报。
+      </p>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-head">
+          <h2>活动报名材料</h2>
+          <span class="serial">受理窗口：第 6 号</span>
+        </div>
+
+        <form id="signupForm">
+          <div class="field">
+            <label for="name">姓名 / 群内代号</label>
+            <input id="name" type="text" placeholder="例如：王主任 / 火锅观察员" />
+          </div>
+
+          <div class="field">
+            <label for="level">行政级别</label>
+            <select id="level">
+              <option value="">请选择行政级别</option>
+              <option>临时办事员</option>
+              <option>饭局协调科科长</option>
+              <option>气氛维护办公室主任</option>
+              <option>迟到问题专项督察</option>
+              <option>酒水与零食采购副主任</option>
+              <option>市政厅荣誉顾问</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="arrival">预计到达时间</label>
+            <input id="arrival" type="text" placeholder="例如：周六 19:30，原则上不迟到" />
+          </div>
+
+          <div class="field">
+            <label for="supplies">是否携带物资</label>
+            <select id="supplies">
+              <option value="">请选择携带物资</option>
+              <option>带嘴来</option>
+              <option>带饮料</option>
+              <option>带零食</option>
+              <option>带牌/游戏设备</option>
+              <option>带抽象发言</option>
+              <option>带本人出席已经很给面子</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="promise">本次活动个人承诺</label>
+            <textarea id="promise" placeholder="本人郑重承诺：不装死、不临时消失、不把“快到了”作为时空折叠借口。"></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="joinBtn">能参加，申请加入活动</button>
+            <button type="button" class="btn-danger" id="absentBtn">没时间参加，提交情况说明</button>
+            <button type="button" class="btn-ghost" id="clearBtn">清空表格</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="card">
+        <div class="card-head">
+          <h2>系统提示</h2>
+          <span class="serial">审批口径：严肃但离谱</span>
+        </div>
+        <div class="notice">
+          <div class="notice-box">
+            <p><strong>选择“能参加”的成员</strong>，将自动进入市政厅活动序列。</p>
+            <p><strong>选择“没时间参加”的成员</strong>，需提交不少于 5000 字的情况说明，并等待组织审批。</p>
+            <p>请注意：迟到、装死、已读不回等行为，将被记录进本群非正式行政档案。</p>
+            <span class="stamp-small">审批中</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <section id="successResult" class="result">
+      <strong>报名成功：</strong>
+      你的材料已被市政厅火速受理，并以极高效率完成形式审批。请妥善保管活动准入证，截图发群时注意保持严肃表情。
+      <br />
+      <button type="button" class="btn-primary" id="viewPassBtn">查看活动准入证</button>
+    </section>
+
+    <section id="passCard" class="pass">
+      <div class="pass-top">
+        <h2>周六市政厅活动准入证</h2>
+        <div class="pass-code">
+          <div>活动编号</div>
+          <div id="passCode">SMT-000000</div>
+        </div>
+      </div>
+
+      <div class="pass-grid">
+        <div class="pass-item">
+          <div class="pass-label">姓名 / 群内代号</div>
+          <div class="pass-value" id="passName">-</div>
+        </div>
+
+        <div class="pass-item">
+          <div class="pass-label">行政级别</div>
+          <div class="pass-value" id="passLevel">-</div>
+        </div>
+
+        <div class="pass-item">
+          <div class="pass-label">预计到达时间</div>
+          <div class="pass-value" id="passArrival">-</div>
+        </div>
+
+        <div class="pass-item">
+          <div class="pass-label">携带物资</div>
+          <div class="pass-value" id="passSupplies">-</div>
+        </div>
+
+        <div class="pass-item">
+          <div class="pass-label">审批状态</div>
+          <div class="pass-value">已通过</div>
+        </div>
+
+        <div class="pass-item">
+          <div class="pass-label">材料属性</div>
+          <div class="pass-value">内部准入凭证</div>
+        </div>
+      </div>
+
+      <p class="pass-text">
+        持证人已被纳入本次周六市政厅活动序列，请按时抵达，不得无故缺席、迟到、装死、已读不回。
+      </p>
+
+      <div class="stamp">准予<br />参加</div>
+    </section>
+
+    <div class="footer-note">市政厅提醒：本页面不具备任何法律效力，但具备一定群聊压迫感。</div>
+  </div>
+
+  <div class="modal-backdrop" id="approvalModal">
+    <div class="modal">
+      <h3>审批通过</h3>
+      <p>
+        歡迎加入市政廳活動。你的报名材料已通过系统形式审查，活动编号已生成，请按时抵达并主动维护现场气氛。
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="closeApprovalBtn">收到，保持严肃</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="absenceModal">
+    <div class="modal">
+      <h3>缺席情况说明</h3>
+      <p>
+        经系统检测，你选择了‘没时间参加’。请立即提交不少于 5000 字的书面说明，内容需包括：缺席原因、思想反思、改进计划、下次补偿方案。
+      </p>
+      <textarea id="absenceText" placeholder="请从“本人深刻认识到周六活动的重要性”开始写起……"></textarea>
+      <div class="word-count" id="wordCount">当前字数：0 / 5000</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="submitAbsenceBtn">提交说明</button>
+        <button type="button" class="btn-ghost" id="returnBtn">返回重新考虑</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById("name");
+    const levelInput = document.getElementById("level");
+    const arrivalInput = document.getElementById("arrival");
+    const suppliesInput = document.getElementById("supplies");
+    const promiseInput = document.getElementById("promise");
+
+    const joinBtn = document.getElementById("joinBtn");
+    const absentBtn = document.getElementById("absentBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const viewPassBtn = document.getElementById("viewPassBtn");
+
+    const successResult = document.getElementById("successResult");
+    const passCard = document.getElementById("passCard");
+
+    const approvalModal = document.getElementById("approvalModal");
+    const absenceModal = document.getElementById("absenceModal");
+    const closeApprovalBtn = document.getElementById("closeApprovalBtn");
+    const returnBtn = document.getElementById("returnBtn");
+    const submitAbsenceBtn = document.getElementById("submitAbsenceBtn");
+    const absenceText = document.getElementById("absenceText");
+    const wordCount = document.getElementById("wordCount");
+
+    const passName = document.getElementById("passName");
+    const passLevel = document.getElementById("passLevel");
+    const passArrival = document.getElementById("passArrival");
+    const passSupplies = document.getElementById("passSupplies");
+    const passCode = document.getElementById("passCode");
+
+    function openModal(modal) {
+      modal.classList.add("show");
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove("show");
+    }
+
+    function createActivityCode() {
+      return "SMT-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function getTextLength(text) {
+      return text.trim().length;
+    }
+
+    function isFormComplete() {
+      return (
+        nameInput.value.trim() &&
+        levelInput.value &&
+        arrivalInput.value.trim() &&
+        suppliesInput.value
+      );
+    }
+
+    function fillPass() {
+      const code = createActivityCode();
+
+      passName.textContent = nameInput.value.trim();
+      passLevel.textContent = levelInput.value;
+      passArrival.textContent = arrivalInput.value.trim();
+      passSupplies.textContent = suppliesInput.value;
+      passCode.textContent = code;
+    }
+
+    joinBtn.addEventListener("click", function () {
+      if (!isFormComplete()) {
+        alert("表格尚未填写完整。市政厅拒绝受理不规范材料。");
+        return;
+      }
+
+      fillPass();
+      successResult.classList.add("show");
+      passCard.classList.add("show");
+      viewPassBtn.classList.add("show");
+      openModal(approvalModal);
+    });
+
+    absentBtn.addEventListener("click", function () {
+      openModal(absenceModal);
+      absenceText.focus();
+    });
+
+    closeApprovalBtn.addEventListener("click", function () {
+      closeModal(approvalModal);
+    });
+
+    returnBtn.addEventListener("click", function () {
+      closeModal(absenceModal);
+    });
+
+    absenceText.addEventListener("input", function () {
+      const currentLength = getTextLength(absenceText.value);
+      wordCount.textContent = "当前字数：" + currentLength + " / 5000";
+    });
+
+    submitAbsenceBtn.addEventListener("click", function () {
+      const currentLength = getTextLength(absenceText.value);
+      const requiredLength = 5000;
+
+      if (currentLength < requiredLength) {
+        alert(
+          "材料被驳回。当前仅 " +
+          currentLength +
+          " 字，距离市政厅最低要求仍差 " +
+          (requiredLength - currentLength) +
+          " 字。请继续深刻反思。"
+        );
+        return;
+      }
+
+      alert("说明已提交。市政厅将在30个工作日内进行形式审查，但原则上不予批准。");
+      closeModal(absenceModal);
+    });
+
+    clearBtn.addEventListener("click", function () {
+      nameInput.value = "";
+      levelInput.value = "";
+      arrivalInput.value = "";
+      suppliesInput.value = "";
+      promiseInput.value = "";
+
+      successResult.classList.remove("show");
+      passCard.classList.remove("show");
+      viewPassBtn.classList.remove("show");
+
+      passName.textContent = "-";
+      passLevel.textContent = "-";
+      passArrival.textContent = "-";
+      passSupplies.textContent = "-";
+      passCode.textContent = "SMT-000000";
+    });
+
+    viewPassBtn.addEventListener("click", function () {
+      passCard.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+
+    approvalModal.addEventListener("click", function (event) {
+      if (event.target === approvalModal) {
+        closeModal(approvalModal);
+      }
+    });
+
+    absenceModal.addEventListener("click", function (event) {
+      if (event.target === absenceModal) {
+        closeModal(absenceModal);
+      }
+    });
+  </script>
+</body>
+</html>
